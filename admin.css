@@ -3,45 +3,6 @@ body {
   color: #eaf1ff;
 }
 
-
-.admin-shell {
-  min-height: 100vh;
-  max-width: 1320px;
-  margin: 0 auto;
-  padding: 28px;
-}
-
-
-.admin-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  padding: 18px 22px;
-  border: 1px solid rgba(148,163,184,.16);
-  border-radius: 18px;
-  background: rgba(15,23,42,.78);
-  backdrop-filter: blur(18px);
-}
-
-
-.admin-brand,
-.admin-welcome,
-.admin-section-title {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-
-.admin-brand h1,
-.admin-welcome h2,
-.admin-section-title h2 {
-  margin: 0;body {
-  background: #07111f;
-  color: #eaf1ff;
-}
-
 .admin-shell {
   min-height: 100vh;
   max-width: 1320px;
@@ -86,14 +47,14 @@ body {
 
 .admin-logo,
 .admin-login-icon {
-  display: grid;
-  place-items: center;
+  display: block;
+  object-fit: contain;
   width: 48px;
   height: 48px;
-  border-radius: 14px;
-  background: linear-gradient(135deg,#2563eb,#7c3aed);
-  color: white;
-  font-weight: 800;
+  border-radius: 50%;
+  background: #fff8dc;
+  border: 2px solid #d4af37;
+  box-shadow: 0 6px 18px rgba(212,175,55,.28);
 }
 
 .admin-logout {

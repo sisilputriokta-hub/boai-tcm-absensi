@@ -25,8 +25,8 @@
     await verifyAdmin();
     const date = $("admin-date").value;
     const [profilesRes, attendanceRes] = await Promise.all([
-      supabase.rpc("get_admin_profiles"),
-      supabase.rpc("get_admin_attendance"),
+      supabase.rpc("get_admin_profiles", { target_user: session.user.id }),
+      supabase.rpc("get_admin_attendance", { target_user: session.user.id }),
     ]);
     if (profilesRes.error) throw profilesRes.error;
     if (attendanceRes.error) throw attendanceRes.error;
