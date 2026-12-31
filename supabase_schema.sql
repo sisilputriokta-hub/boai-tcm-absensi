@@ -192,8 +192,8 @@ begin
         sin(radians(new.check_in_longitude - 110.3822467) / 2) ^ 2
       )
     )
-  ) > 100 then
-    raise exception 'Absensi datang hanya diperbolehkan dalam radius 100 meter dari Boai TCM Health.';
+  ) > 10 then
+    raise exception 'Absensi datang hanya diperbolehkan dalam radius 10 meter dari Boai TCM Health.';
   end if;
   new.status := 'CHECKED_IN';
   new.check_in_at := now();
@@ -232,8 +232,8 @@ begin
         sin(radians(new.check_out_longitude - 110.3822467) / 2) ^ 2
       )
     )
-  ) > 100 then
-    raise exception 'Absensi pulang hanya diperbolehkan dalam radius 100 meter dari Boai TCM Health.';
+  ) > 10 then
+    raise exception 'Absensi pulang hanya diperbolehkan dalam radius 10 meter dari Boai TCM Health.';
   end if;
   new.user_id := old.user_id;
   new.date_key := old.date_key;
