@@ -13,7 +13,7 @@
   <main class="admin-shell">
     <header class="admin-header">
       <div class="admin-brand">
-        <div class="admin-logo">BTH</div>
+        <img class="admin-logo" src="./boai-logo.png" alt="Logo BOAI TCM Healty" />
         <div>
           <h1>Boai Tcm Healty — Admin</h1>
           <p id="admin-status">Memeriksa akses admin...</p>
@@ -25,8 +25,12 @@
 
 
 
+
+
+
+
     <section id="admin-login" class="admin-login-card">
-      <div class="admin-login-icon">BTH</div>
+      <img class="admin-login-icon" src="./boai-logo.png" alt="Logo BOAI TCM Healty" />
       <h2>Dashboard Absensi Admin</h2>
       <p>Kelola kehadiran karyawan secara aman dan real-time.</p>
       <form id="admin-login-form" class="form-stack">
@@ -34,41 +38,3 @@
         <label class="field"><span>Password</span><input id="admin-password" type="password" required></label>
         <button class="btn btn-primary" type="submit">Masuk Dashboard Admin</button>
       </form>
-      <p id="admin-error" class="feedback"></p>
-    </section><!doctype html>
-<html lang="id">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Boai Tcm Healty — Dashboard Admin</title>
-  <link rel="stylesheet" href="./styles.css">
-  <link rel="stylesheet" href="./admin.css">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="./config.js"></script>
-</head>
-<body>
-  <main class="admin-shell">
-    <header class="admin-header">
-      <div class="admin-brand">
-        <div class="admin-logo">BTH</div>
-        <div>
-          <h1>Boai Tcm Healty — Admin</h1>
-          <p id="admin-status">Memeriksa akses admin...</p>
-        </div>
-      </div>
-      <button id="admin-logout" class="btn admin-logout">Keluar</button>
-    </header>
-
-
-    <section id="admin-login" class="admin-login-card">
-      <div class="admin-login-icon">BTH</div>
-      <h2>Dashboard Absensi Admin</h2>
-      <p>Kelola kehadiran karyawan secara aman dan real-time.</p>
-      <form id="admin-login-form" class="form-stack">
-        <label class="field"><span>Email Admin</span><input id="admin-email" type="email" required></label>
-        <label class="field"><span>Password</span><input id="admin-password" type="password" required></label>
-        <button class="btn btn-primary" type="submit">Masuk Dashboard Admin</button>
-      </form>
-      <p id="admin-error" class="feedback"></p>
-    </section>
-
