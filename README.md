@@ -1,52 +1,59 @@
-# BOAI Absensi Web
+# BOAI Absensi
 
-Website absensi karyawan dan dashboard administrasi tanpa proses build.
+Sistem absensi karyawan berbasis web dengan autentikasi Supabase, verifikasi wajah, sinkronisasi Realtime, dan dashboard administrasi.
 
-## Halaman
+## Fitur
 
-| Halaman | URL lokal | Fungsi |
-| --- | --- | --- |
-| Absensi karyawan | `/` atau `/app.html` | Registrasi, login, biometrik wajah, masuk/pulang, riwayat |
-| Dashboard admin | `/admin.html` | Ringkasan, filter, realtime attendance, profil, reset wajah, CSV |
+### Karyawan
+- Registrasi dan login melalui Supabase Auth.
+- Registrasi wajah menggunakan kamera browser.
+- Absensi masuk dan pulang dengan verifikasi wajah.
+- Status terlambat, durasi kerja, riwayat, dan ekspor CSV.
 
-## Konfigurasi
+### Administrator
+- Ringkasan karyawan, kedatangan, dan kepulangan harian.
+- Filter tanggal, status, dan pencarian karyawan.
+- Sinkronisasi Realtime dengan data Supabase.
+- Reset biometrik wajah karyawan melalui RPC berizin.
+- Ekspor data absensi ke CSV.
 
-Salin `config.example.js` menjadi `config.js`, kemudian isi:
+## Teknologi
 
-```js
-window.HADIRFACE_CONFIG = {
-  SUPABASE_URL: "https://PROJECT.supabase.co",
-  SUPABASE_ANON_KEY: "ANON_OR_PUBLISHABLE_KEY",
-};
-```
+- HTML, CSS, dan JavaScript tanpa build step.
+- Supabase Auth, PostgreSQL, Row Level Security, RPC, dan Realtime.
+- GitHub Pages melalui GitHub Actions.
 
-`config.js` diabaikan oleh Git. Jangan gunakan service-role key.
+## Menjalankan Lokal
 
-## Menjalankan
+1. Salin `config.example.js` menjadi `config.js`.
+2. Isi Project URL dan anon/publishable key Supabase.
+3. Jalankan `supabase_schema.sql` melalui Supabase SQL Editor.
+4. Jalankan `npx serve . -l 3000`.
+5. Buka `http://localhost:3000` untuk karyawan atau `http://localhost:3000/admin.html` untuk admin.
 
-```bash
-npx serve web -l 3000
-```
+Kamera memerlukan `localhost` atau HTTPS.
 
-Buka:
+## Deployment GitHub Pages
 
-- Karyawan: `http://localhost:3000`
-- Admin: `http://localhost:3000/admin.html`
+1. Aktifkan Settings > Pages > Build and deployment > GitHub Actions.
+2. Tambahkan repository variable `SUPABASE_URL`.
+3. Tambahkan repository secret `SUPABASE_ANON_KEY`.
+4. Push ke branch `main`.
 
-## Database dan Akses
+Anon/publishable key merupakan konfigurasi frontend dan harus dilindungi oleh Row Level Security. Jangan pernah menaruh `service_role` key pada frontend.
 
-Jalankan `supabase_schema.sql` pada proyek Supabase. Skema mencakup:
+## Keamanan
 
-- Profil karyawan dan descriptor wajah.
-- Catatan absensi harian.
-- Trigger waktu server.
-- Penguncian catatan selesai.
-- Row Level Security.
-- Fungsi admin dan RPC berizin.
-- Publikasi Realtime.
+- Jalankan schema Supabase sebelum aplikasi digunakan.
+- Aktifkan dan verifikasi Row Level Security.
+- Batasi akses admin melalui role dan RPC berizin.
+- Jangan commit kredensial atau `config.js`.
+- Gunakan HTTPS pada produksi.
+- Tinjau persetujuan penggunaan data biometrik sesuai regulasi yang berlaku.
 
-Pengguna admin harus memiliki hak yang sesuai pada skema Supabase agar `is_app_admin`, `get_admin_profiles`, `get_admin_attendance`, dan `admin_reset_face` dapat dijalankan.
+## Struktur
 
-## Produksi
-
-Gunakan HTTPS dan aktifkan izin kamera pada domain produksi. GitHub Pages dapat digunakan melalui workflow root proyek; buat repository variable `SUPABASE_URL` dan repository secret `SUPABASE_ANON_KEY` pada GitHub.
+- `app.html` / `app.js`: aplikasi karyawan.
+- `admin.html` / `admin.js`: dashboard administrasi.
+- `supabase_schema.sql`: tabel, RLS, trigger, fungsi admin, dan Realtime.
+- `.github/workflows/pages.yml`: deployment GitHub Pages.
