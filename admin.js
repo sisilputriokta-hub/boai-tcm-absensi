@@ -17,20 +17,16 @@
     : "--:--";
 
   async function verifyAdmin() {
-    const { data: adminData, error } = await supabase
-      .from("app_admins")
-      .select("user_id")
-      .eq("user_id", session.user.id)
-      .maybeSingle();
-    if (error || !adminData) throw new Error("Akun ini bukan akun admin.");
+    const { data, error } = await supabase.rpc("is_app_admin");
+    if (error || data !== true) throw new Error("Akun ini bukan akun admin.");
   }
 
   async function loadData() {
     await verifyAdmin();
     const date = $("admin-date").value;
     const [profilesRes, attendanceRes] = await Promise.all([
-      supabase.from("employee_profiles").select("user_id,full_name,email,employee_code,department,face_enrolled"),
-      supabase.from("attendance_records").select("*").order("date_key", { ascending: false }),
+      supabase.rpc("get_admin_profiles"),
+      supabase.rpc("get_admin_attendance"),
     ]);
     if (profilesRes.error) throw profilesRes.error;
     if (attendanceRes.error) throw attendanceRes.error;
@@ -95,10 +91,7 @@
   async function resetFace(userId) {
     const confirmed = confirm("Reset biometrik wajah karyawan ini?");
     if (!confirmed) return;
-    const { error } = await supabase
-      .from("employee_profiles")
-      .update({ face_enrolled: false, face_descriptor: [], face_descriptor_version: 1 })
-      .eq("user_id", userId);
+    const { error } = await supabase.rpc("admin_reset_face", { target_user: userId });
     if (error) throw error;
     await loadData();
   }
