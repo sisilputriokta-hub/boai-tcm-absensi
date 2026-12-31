@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Boai Tcm Healty — Absensi </title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./config.js" onerror="window.HADIRFACE_CONFIG = null;"></script>
+</head>
+<body>
+  <!-- Toast notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- AUTH VIEW -->
+  <section id="auth-view" class="auth-shell">
+    <div class="auth-card">
+      <div class="brand-row">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 8V6a2 2 0 0 1 2-2h2" />
+            <path d="M20 8V6a2 2 0 0 0-2-2h-2" />
+            <path d="M4 16v2a2 2 0 0 0 2 2h2" />
+            <path d="M20 16v2a2 2 0 0 1-2 2h-2" />
+            <circle cx="9.5" cy="10.5" r="1" fill="currentColor" stroke="none" />
+            <circle cx="14.5" cy="10.5" r="1" fill="currentColor" stroke="none" />
+            <path d="M9 15c.9 1 2 1.5 3 1.5s2.1-.5 3-1.5" stroke-linecap="round" />
+          </svg>
+        </div>
+        <span class="brand-name">Boai Tcm Healty</span>
+        <span class="status-pill" id="config-badge">Memeriksa konfigurasi</span>
+      </div>
+
+      <h1 class="auth-title">Absensi Biometrik Wajah</h1>
+      <p class="auth-subtitle">
+        Versi web profesional tanpa data demo. Verifikasi kamera wajah dan sinkronkan waktu masuk/pulang langsung ke server Supabase.
+      </p>
+
+      <div id="config-warning" class="warning-box hidden">
+        <strong>Konfigurasi Supabase belum diisi.</strong>
+        <p>
+          Salin <code>web/config.example.js</code> menjadi <code>web/config.js</code>, isi
+          <code>SUPABASE_URL</code> &amp; <code>SUPABASE_ANON_KEY</code>, lalu jalankan
+          <code>supabase_schema.sql</code> di SQL Editor Supabase.
+        </p>
+      </div>
+
+      <div class="segmented" role="tablist">
+        <button id="tab-login" class="seg-btn active" type="button" role="tab" aria-selected="true">Masuk</button>
+        <button id="tab-register" class="seg-btn" type="button" role="tab" aria-selected="false">Daftar</button>
+      </div>
+
+      <form id="auth-form" class="form-stack" novalidate>
+        <label id="name-field" class="field hidden">
+          <span>Nama Lengkap</span>
+          <input id="auth-name" type="text" maxlength="80" placeholder="Contoh: Budi Santoso" autocomplete="name" />
+        </label>
+
+        <label class="field">
+          <span>Email Karyawan</span>
+          <input id="auth-email" type="email" required placeholder="nama@perusahaan.com" autocomplete="email" />
+        </label>
+
+        <label class="field">
+          <span>Kata Sandi</span>
+          <input id="auth-password" type="password" required minlength="6" placeholder="Minimal 6 karakter" autocomplete="current-password" />
+        </label>
+
+        <div id="auth-feedback" class="feedback hidden"></div>
+
+        <button id="auth-submit" class="btn btn-primary btn-lg" type="submit">Masuk</button>
+      </form>
+
+      <p class="auth-foot">
+        Data wajah diproses langsung di browser Anda dan catatan absensi terlindungi Row Level Security (RLS) Supabase.
+      </p>
+    </div>
+  </section>
+
+  <!-- APP VIEW -->
+  <div id="app-view" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="brand-row sidebar-brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 8V6a2 2 0 0 1 2-2h2" />
+            <path d="M20 8V6a2 2 0 0 0-2-2h-2" />
+            <path d="M4 16v2a2 2 0 0 0 2 2h2" />
+            <path d="M20 16v2a2 2 0 0 1-2 2h-2" />
+            <circle cx="9.5" cy="10.5" r="1" fill="currentColor" stroke="none" />
+            <circle cx="14.5" cy="10.5" r="1" fill="currentColor" stroke="none" />
+            <path d="M9 15c.9 1 2 1.5 3 1.5s2.1-.5 3-1.5" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">Boai Tcm Healty</div>
+          <div class="sidebar-tag">Web + Supabase</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" aria-label="Menu utama">
+        <button class="nav-item active" data-tab="dashboard" type="button">Beranda</button>
+        <button class="nav-item" data-tab="history" type="button">Riwayat</button>
+        <button class="nav-item" data-tab="profile" type="button">Profil &amp; Shift</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-mini">
+          <div id="sidebar-avatar" class="avatar">BTH</div>
+          <div class="user-meta">
+            <div id="sidebar-name" class="user-name">Karyawan</div>
+            <div id="sidebar-email" class="user-email">-</div>
+          </div>
+        </div>
+        <button id="btn-logout" class="btn btn-outline btn-sm" type="button">Keluar</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <!-- Top bar -->
+      <header class="topbar">
+        <div>
+          <h2 id="page-title" class="page-title">Beranda</h2>
+          <p id="page-subtitle" class="page-subtitle">Ringkasan absensi harian Anda</p>
+        </div>
+        <div class="topbar-actions">
+          <span class="sync-chip"><span class="dot"></span>Supabase</span>
+          <button id="btn-refresh" class="btn btn-outline btn-sm" type="button">Sinkronkan</button>
+        </div>
+      </header>
+
+      <!-- DASHBOARD TAB -->
+      <section id="tab-dashboard" class="tab-panel">
+        <div class="hero-card">
+          <div class="hero-top">
+            <span id="hero-status" class="hero-pill"><span class="dot"></span>Memuat...</span>
+            <span id="hero-shift" class="shift-pill">Shift 08:00 - 17:00</span>
+          </div>
+          <div id="live-clock" class="live-clock">00:00:00</div>
+          <div id="live-date" class="live-date">-</div>
+
+          <div class="hero-times">
+            <div class="time-tile">
+              <div class="tile-label">Waktu Datang (WIB)</div>
+              <div id="today-checkin" class="tile-value">--:--</div>
+              <div id="today-checkin-cap" class="tile-caption emerald">Belum tercatat</div>
+            </div>
+            <div class="time-tile">
+              <div class="tile-label">Waktu Pulang (WIB)</div>
+              <div id="today-checkout" class="tile-value">--:--</div>
+              <div id="today-checkout-cap" class="tile-caption amber">Belum tercatat</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="smart-action-area" class="action-card"></div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-label">Hadir Bulan Ini</span>
+            <strong id="stat-present" class="stat-value">0 hr</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Tepat Waktu</span>
+            <strong id="stat-ontime" class="stat-value emerald">0 hr</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Total Jam Kerja</span>
+            <strong id="stat-hours" class="stat-value amber">0j 0m</strong>
+          </div>
+        </div>
+
+        <div class="section-head">
+          <h3>Aktivitas Terbaru</h3>
+          <button id="btn-see-all" class="link-btn" type="button">Lihat Semua</button>
+        </div>
+        <div id="recent-list" class="record-list"></div>
+      </section>
+
+      <!-- HISTORY TAB -->
+      <section id="tab-history" class="tab-panel hidden">
+        <div class="history-toolbar">
+          <div class="chip-row" role="group" aria-label="Filter riwayat">
+            <button class="chip active" data-filter="ALL" type="button">Semua</button>
+            <button class="chip" data-filter="COMPLETED" type="button">Selesai</button>
+            <button class="chip" data-filter="CHECKED_IN" type="button">Belum Pulang</button>
+            <button class="chip" data-filter="LATE" type="button">Terlambat</button>
+          </div>
+          <button id="btn-export-csv" class="btn btn-outline btn-sm" type="button">Ekspor CSV</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Masuk</th>
+                <th>Pulang</th>
+                <th>Kecocokan</th>
+                <th>Durasi</th>
+                <th>Status</th>
+                <th>Catatan</th>
+              </tr>
+            </thead>
+            <tbody id="history-tbody"></tbody>
+          </table>
+          <div id="history-empty" class="empty-state hidden">
+            <strong>Belum Ada Riwayat Absensi</strong>
+            <p>Mulai absen masuk menggunakan kamera wajah. Semua catatan waktu akan tampil otomatis dari Supabase.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- PROFILE TAB -->
+      <section id="tab-profile" class="tab-panel hidden">
+        <div class="profile-grid">
+          <div class="panel-card">
+            <h3>Status Biometrik Wajah</h3>
+            <p id="face-status-text" class="muted">Wajah belum terdaftar.</p>
+            <div class="face-preview-row">
+              <div id="profile-avatar" class="avatar avatar-lg">BTH</div>
+              <div>
+                <div id="profile-display-name" class="strong-text">Karyawan</div>
+                <div id="profile-display-email" class="muted small">-</div>
+              </div>
+            </div>
+            <button id="btn-profile-enroll" class="btn btn-primary" type="button">Daftar Wajah</button>
+          </div>
+
+          <form id="profile-form" class="panel-card form-stack">
+            <h3>Data Karyawan &amp; Jam Kerja</h3>
+            <label class="field">
+              <span>Nama Lengkap</span>
+              <input id="prof-name" type="text" maxlength="80" required />
+            </label>
+            <div class="two-col">
+              <label class="field">
+                <span>ID / NIP Karyawan</span>
+                <input id="prof-code" type="text" maxlength="32" placeholder="Contoh: EMP-001" />
+              </label>
+              <label class="field">
+                <span>Departemen / Divisi</span>
+                <input id="prof-dept" type="text" maxlength="60" placeholder="Contoh: Operasional" />
+              </label>
+            </div>
+            <div class="two-col">
+              <label class="field">
+                <span>Jam Masuk Shift</span>
+                <input id="prof-shift-start" type="time" value="08:00" />
+              </label>
+              <label class="field">
+                <span>Jam Pulang Shift</span>
+                <input id="prof-shift-end" type="time" value="17:00" />
+              </label>
+            </div>
+            <button id="btn-save-profile" class="btn btn-primary" type="submit">Simpan Perubahan</button>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- CAMERA FACE SCANNER MODAL -->
+  <div id="scanner-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="scanner-title">
+    <div class="scanner-card">
+      <div class="scanner-head">
+        <div>
+          <h3 id="scanner-title">Pemindai Wajah</h3>
+          <p id="scanner-clock" class="mono small muted">00:00:00</p>
+        </div>
+        <button id="btn-close-scanner" class="btn btn-outline btn-sm" type="button">Tutup</button>
+      </div>
+
+      <div class="video-stage">
+        <video id="scanner-video" autoplay playsinline muted></video>
+        <div id="oval-guide" class="oval-guide"></div>
+        <div id="scan-beam" class="scan-beam"></div>
+        <div id="scanner-status-pill" class="scanner-pill">Menyalakan kamera...</div>
+      </div>
+
+      <div class="meter-row">
+        <span id="meter-label">Progres Pemindaian</span>
+        <strong id="meter-value" class="mono">0%</strong>
+      </div>
+      <div class="progress-track">
+        <div id="meter-bar" class="progress-fill" style="width: 0%"></div>
+      </div>
+
+      <div id="scanner-note-wrap" class="field hidden">
+        <span>Catatan opsional (mis. WFO / Lembur)</span>
+        <input id="scanner-note" type="text" maxlength="160" placeholder="Opsional..." />
+      </div>
+
+      <div class="scanner-actions">
+        <button id="btn-retry-scan" class="btn btn-outline" type="button">Pindai Ulang</button>
+        <button id="btn-confirm-scan" class="btn btn-primary" type="button" disabled>Menunggu Verifikasi...</button>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="capture-canvas" class="hidden"></canvas>
+  <script src="./app.js"></script>
+</body>
+</html>
