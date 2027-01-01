@@ -11,6 +11,7 @@
     rel="stylesheet"
   />
   <link rel="stylesheet" href="./styles2.css?v=1" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./config.js" onerror="window.HADIRFACE_CONFIG = null;"></script>
 </head>
@@ -27,9 +28,9 @@
         <span class="status-pill" id="config-badge">Memeriksa konfigurasi</span>
       </div>
 
-      <h1 class="auth-title">Absensi Biometrik Wajah</h1>
+      <h1 class="auth-title">Absensi BOAI TCM Health</h1>
       <p class="auth-subtitle">
-        Versi web profesional tanpa data demo. Verifikasi kamera wajah dan sinkronkan waktu masuk/pulang langsung ke server Supabase.
+        Login dengan akun karyawan, lalu sinkronkan waktu masuk/pulang langsung ke server Supabase.
       </p>
 
       <div id="config-warning" class="warning-box hidden">
@@ -68,7 +69,7 @@
       </form>
 
       <p class="auth-foot">
-        Data wajah diproses langsung di browser Anda dan catatan absensi terlindungi Row Level Security (RLS) Supabase.
+        Lokasi GPS diproses langsung di browser dan catatan absensi terlindungi Row Level Security (RLS) Supabase.
       </p>
     </div>
   </section>
@@ -141,6 +142,23 @@
 
         <div id="smart-action-area" class="action-card"></div>
 
+        <section class="location-card" aria-labelledby="location-title">
+          <div class="location-card-head">
+            <div>
+              <span class="location-eyebrow">ZONA ABSENSI</span>
+              <h3 id="location-title">Lokasi BOAI TCM Health</h3>
+              <p class="muted small">Absensi masuk dan pulang tersedia dalam radius 10 meter.</p>
+            </div>
+            <button id="btn-check-location" class="btn btn-outline btn-sm" type="button">Perbarui GPS</button>
+          </div>
+          <div id="attendance-map" class="attendance-map" role="img" aria-label="Peta titik kantor dan radius absensi 10 meter"></div>
+          <div class="location-status-row">
+            <span id="location-status-dot" class="location-status-dot"></span>
+            <span id="location-status-text" aria-live="polite">Tekan Perbarui GPS untuk memeriksa lokasi Anda.</span>
+            <a class="location-directions" href="https://www.google.com/maps/search/?api=1&query=-6.9884131%2C110.3822467" target="_blank" rel="noopener noreferrer">Buka petunjuk arah ↗</a>
+          </div>
+        </section>
+
         <div class="stats-grid">
           <div class="stat-card">
             <span class="stat-label">Hadir Bulan Ini</span>
@@ -192,7 +210,7 @@
           </table>
           <div id="history-empty" class="empty-state hidden">
             <strong>Belum Ada Riwayat Absensi</strong>
-            <p>Mulai absen masuk menggunakan kamera wajah. Semua catatan waktu akan tampil otomatis dari Supabase.</p>
+            <p>Mulai absen masuk. Semua catatan waktu akan tampil otomatis dari Supabase.</p>
           </div>
         </div>
       </section>
@@ -201,8 +219,7 @@
       <section id="tab-profile" class="tab-panel hidden">
         <div class="profile-grid">
           <div class="panel-card">
-            <h3>Status Biometrik Wajah</h3>
-            <p id="face-status-text" class="muted">Wajah belum terdaftar.</p>
+            <h3>Identitas Karyawan</h3>
             <div class="face-preview-row">
               <div id="profile-avatar" class="avatar avatar-lg">BTH</div>
               <div>
@@ -210,11 +227,10 @@
                 <div id="profile-display-email" class="muted small">-</div>
               </div>
             </div>
-            <button id="btn-profile-enroll" class="btn btn-primary" type="button">Daftar Wajah</button>
           </div>
 
           <form id="profile-form" class="panel-card form-stack">
-            <h3>Data Karyawan &amp; Jam Kerja</h3>
+            <h3>Data Karyawan &amp; Jam Operasional</h3>
             <label class="field">
               <span>Nama Lengkap</span>
               <input id="prof-name" type="text" maxlength="80" required />
@@ -231,12 +247,12 @@
             </div>
             <div class="two-col">
               <label class="field">
-                <span>Jam Masuk Shift</span>
-                <input id="prof-shift-start" type="time" value="08:00" />
+                <span>Jam Masuk Operasional</span>
+                <input id="prof-shift-start" type="time" value="08:00" readonly />
               </label>
               <label class="field">
-                <span>Jam Pulang Shift</span>
-                <input id="prof-shift-end" type="time" value="17:00" />
+                <span>Jam Pulang Operasional</span>
+                <input id="prof-shift-end" type="time" value="17:00" readonly />
               </label>
             </div>
             <button id="btn-save-profile" class="btn btn-primary" type="submit">Simpan Perubahan</button>
@@ -246,45 +262,7 @@
     </main>
   </div>
 
-  <!-- CAMERA FACE SCANNER MODAL -->
-  <div id="scanner-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="scanner-title">
-    <div class="scanner-card">
-      <div class="scanner-head">
-        <div>
-          <h3 id="scanner-title">Pemindai Wajah</h3>
-          <p id="scanner-clock" class="mono small muted">00:00:00</p>
-        </div>
-        <button id="btn-close-scanner" class="btn btn-outline btn-sm" type="button">Tutup</button>
-      </div>
-
-      <div class="video-stage">
-        <video id="scanner-video" autoplay playsinline muted></video>
-        <div id="oval-guide" class="oval-guide"></div>
-        <div id="scan-beam" class="scan-beam"></div>
-        <div id="scanner-status-pill" class="scanner-pill">Menyalakan kamera...</div>
-      </div>
-
-      <div class="meter-row">
-        <span id="meter-label">Progres Pemindaian</span>
-        <strong id="meter-value" class="mono">0%</strong>
-      </div>
-      <div class="progress-track">
-        <div id="meter-bar" class="progress-fill" style="width: 0%"></div>
-      </div>
-
-      <div id="scanner-note-wrap" class="field hidden">
-        <span>Catatan opsional (mis. WFO / Lembur)</span>
-        <input id="scanner-note" type="text" maxlength="160" placeholder="Opsional..." />
-      </div>
-
-      <div class="scanner-actions">
-        <button id="btn-retry-scan" class="btn btn-outline" type="button">Pindai Ulang</button>
-        <button id="btn-confirm-scan" class="btn btn-primary" type="button" disabled>Menunggu Verifikasi...</button>
-      </div>
-    </div>
-  </div>
-
-  <canvas id="capture-canvas" class="hidden"></canvas>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="./app.js"></script>
 </body>
 </html>
