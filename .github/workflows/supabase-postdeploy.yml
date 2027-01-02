@@ -25,8 +25,7 @@ jobs:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
         run: |
           test -n "$SUPABASE_DB_URL"
-          POOLER_URL=$(printf '%s' "$SUPABASE_DB_URL" | sed -E \
-            's#postgresql://postgres:#postgresql://postgres.iacjhwepkzvsnexazged:#; \
-             s#@db\.iacjhwepkzvsnexazged\.supabase\.co:5432/#@aws-0-ap-southeast-1.pooler.supabase.com:6543/#')
+          POOLER_URL=$(printf '%s' "$SUPABASE_DB_URL" | sed 's#postgresql://postgres:#postgresql://postgres.iacjhwepkzvsnexazged:#')
+          POOLER_URL=$(printf '%s' "$POOLER_URL" | sed 's#@db.iacjhwepkzvsnexazged.supabase.co:5432/#@aws-0-ap-southeast-1.pooler.supabase.com:6543/#')
           psql "$POOLER_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261231145500_attendance_10m.sql
           psql "$POOLER_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20270102150000_attendance_manual_status.sql
