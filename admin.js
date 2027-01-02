@@ -261,7 +261,7 @@
     $("admin-monthly-body").innerHTML = rows.map((row) => `<tr>
       <td><strong>${escapeHtml(row.profile.full_name || "-")}</strong><small>${escapeHtml(row.profile.department || "-")}</small></td>
       <td><span class="metric metric-present"><b>${row.workingDays}</b> hari</span></td>
-      <td><span class="metric metric-punch"><b>${row.completed}</b> hari</span></td>
+      <td><span class="metric metric-leave"><b>${row.leaveDays}</b> hari</span></td>
       <td><span class="metric metric-late"><b>${row.late}</b> kali</span></td>
       <td><span class="status-badge ${row.absentDays > 0 ? "absent" : row.workingDays > 0 ? "completed" : "leave"}">${row.summary}</span></td>
     </tr>`).join("") || '<tr><td colspan="5" class="empty-row">Tidak ada profil karyawan.</td></tr>';
@@ -431,7 +431,7 @@
     doc.setFont("helvetica", "bold");
     doc.text("Nama", 14, y);
     doc.text("Hadir", 92, y);
-    doc.text("Pulang", 112, y);
+    doc.text("Libur", 112, y);
     doc.text("Telat", 142, y);
     doc.text("Status", 166, y);
     y += 6;
@@ -442,8 +442,12 @@
         doc.addPage();
         y = 18;
       }
-      const completed = userRecords.filter((record) => record.status === "COMPLETED").length;
       const late = userRecords.filter((record) => Number(record.late_minutes || 0) > 0).length;
+      const leave = statusOverrides.filter((item) =>
+        item.user_id === profile.user_id &&
+        item.date_key.startsWith(monthKey) &&
+        item.status === "LIBUR"
+      ).length;
       const absent = statusOverrides.filter((item) =>
         item.user_id === profile.user_id &&
         item.date_key.startsWith(monthKey) &&
@@ -451,7 +455,7 @@
       ).length;
       doc.text(String(profile.full_name || "-").slice(0, 36), 14, y);
       doc.text(String(userRecords.length), 92, y);
-      doc.text(String(completed), 112, y);
+      doc.text(String(leave), 112, y);
       doc.text(String(late), 142, y);
       doc.text(absent > 0 ? "Ada Ketidakhadiran" : userRecords.length > 0 ? "Lengkap" : "Belum Ada", 166, y);
       y += 7;
