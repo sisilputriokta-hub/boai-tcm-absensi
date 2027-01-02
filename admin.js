@@ -52,9 +52,15 @@
     return `${Math.floor(value / 60)}j ${value % 60}m`;
   };
 
-  const activeProfiles = () => profiles.filter((profile) =>
-    String(profile.email || "").toLowerCase() !== "admin@boaitcm.com"
-  );
+  const compareNames = (left, right) =>
+    String(left.full_name || "").localeCompare(String(right.full_name || ""), "id", {
+      sensitivity: "base",
+      numeric: true,
+    });
+
+  const activeProfiles = () => profiles
+    .filter((profile) => String(profile.email || "").toLowerCase() !== "admin@boaitcm.com")
+    .sort(compareNames);
 
   async function verifyAdmin() {
     const { data, error } = await supabase.rpc("is_app_admin");
@@ -96,7 +102,7 @@
     return activeProfiles().map((profile) => ({
       profile,
       record: recordMap.get(profile.user_id) || null,
-    }));
+    })).sort((left, right) => compareNames(left.profile, right.profile));
   }
 
   function renderDashboard() {
@@ -172,7 +178,7 @@
       const late = records.filter((record) => Number(record.late_minutes || 0) > 0).length;
       const minutes = records.reduce((sum, record) => sum + Number(record.work_duration_minutes || 0), 0);
       return { profile, workingDays, completed, late, minutes };
-    });
+    }).sort((left, right) => compareNames(left.profile, right.profile));
 
     $("admin-monthly-body").innerHTML = rows.map((row) => `<tr>
       <td><strong>${escapeHtml(row.profile.full_name || "-")}</strong><small>${escapeHtml(row.profile.department || "-")}</small></td>
@@ -189,7 +195,7 @@
     const rows = activeProfiles().filter((profile) =>
       !query || `${profile.full_name || ""} ${profile.email || ""} ${profile.employee_code || ""}`
         .toLowerCase().includes(query)
-    );
+    ).sort(compareNames);
     $("admin-profile-body").innerHTML = rows.map((profile) => `<tr>
       <td>${escapeHtml(profile.full_name || "-")}</td>
       <td>${escapeHtml(profile.email || "-")}</td>
@@ -250,7 +256,7 @@
     const monthRecords = activeProfiles().map((profile) => {
       const userRecords = records.filter((record) => record.user_id === profile.user_id);
       return { profile, userRecords };
-    });
+    }).sort((left, right) => compareNames(left.profile, right.profile));
     const presentUsers = new Set(records.map((record) => record.user_id)).size;
     const absentUsers = Math.max(0, profiles.length - presentUsers);
     const lateCount = records.filter((record) => Number(record.late_minutes || 0) > 0).length;
