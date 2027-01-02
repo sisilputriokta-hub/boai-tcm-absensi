@@ -243,9 +243,9 @@
       const attendanceScore = workingDays + manualPresent;
       const summary = absentDays > 0
         ? "Perlu Perhatian"
-        : leaveDays > 0
-          ? "Ada Hari Libur"
-          : "Kehadiran Lengkap";
+        : workingDays + manualPresent > 0
+          ? "Kehadiran Lengkap"
+          : "Belum Ada Kehadiran";
       return {
         profile,
         workingDays: attendanceScore,
@@ -260,14 +260,12 @@
 
     $("admin-monthly-body").innerHTML = rows.map((row) => `<tr>
       <td><strong>${escapeHtml(row.profile.full_name || "-")}</strong><small>${escapeHtml(row.profile.department || "-")}</small></td>
-      <td><span class="metric metric-present"><b>${row.workingDays}</b> hari hadir</span></td>
-      <td><span class="metric metric-leave"><b>${row.leaveDays}</b> hari libur</span></td>
-      <td><span class="metric metric-absent"><b>${row.absentDays}</b> hari tidak hadir</span></td>
-      <td><span class="metric metric-punch"><b>${row.completed}</b> hari pulang</span></td>
-      <td><span class="metric metric-late"><b>${row.late}</b> kali terlambat</span></td>
-      <td><strong>${Math.floor(row.minutes / 60)}j ${row.minutes % 60}m</strong></td>
-      <td><span class="status-badge ${row.absentDays > 0 ? "absent" : row.leaveDays > 0 ? "leave" : "completed"}">${row.summary}</span></td>
-    </tr>`).join("") || '<tr><td colspan="8" class="empty-row">Tidak ada profil karyawan.</td></tr>';
+      <td><span class="metric metric-present"><b>${row.workingDays}</b> hari</span></td>
+      <td><span class="metric metric-absent"><b>${row.absentDays}</b> hari</span></td>
+      <td><span class="metric metric-punch"><b>${row.completed}</b> hari</span></td>
+      <td><span class="metric metric-late"><b>${row.late}</b> kali</span></td>
+      <td><span class="status-badge ${row.absentDays > 0 ? "absent" : row.workingDays > 0 ? "completed" : "leave"}">${row.summary}</span></td>
+    </tr>`).join("") || '<tr><td colspan="6" class="empty-row">Tidak ada profil karyawan.</td></tr>';
   }
 
   function renderProfiles() {
@@ -415,9 +413,6 @@
       return { profile, userRecords };
     }).sort((left, right) => compareNames(left.profile, right.profile));
     const presentUsers = new Set(records.map((record) => record.user_id)).size;
-    const leaveCount = statusOverrides.filter((item) =>
-      item.date_key.startsWith(monthKey) && item.status === "LIBUR"
-    ).length;
     const absentUsers = statusOverrides.filter((item) =>
       item.date_key.startsWith(monthKey) && item.status === "TIDAK_HADIR"
     ).length;
@@ -430,17 +425,17 @@
     doc.text(`Rekap Absensi Bulanan ${monthKey}`, 105, 26, { align: "center" });
     doc.setFont("helvetica", "normal");
     doc.setFontSize(9);
-    doc.text(`Periode: ${monthKey} | Hadir: ${presentUsers} | Libur: ${leaveCount} | Tidak masuk: ${absentUsers} | Terlambat: ${lateCount}`, 14, 36);
+    doc.text(`Periode: ${monthKey} | Hadir: ${presentUsers} | Tidak masuk: ${absentUsers} | Terlambat: ${lateCount}`, 14, 36);
     doc.line(14, 40, 196, 40);
 
     let y = 48;
     doc.setFont("helvetica", "bold");
     doc.text("Nama", 14, y);
-    doc.text("Hari", 92, y);
-    doc.text("Libur", 112, y);
-    doc.text("Tidak", 136, y);
-    doc.text("Telat", 158, y);
-    doc.text("Status", 178, y);
+    doc.text("Hadir", 92, y);
+    doc.text("Tidak Hadir", 112, y);
+    doc.text("Pulang", 142, y);
+    doc.text("Telat", 166, y);
+    doc.text("Status", 184, y);
     y += 6;
     doc.setFont("helvetica", "normal");
 
@@ -451,11 +446,6 @@
       }
       const completed = userRecords.filter((record) => record.status === "COMPLETED").length;
       const late = userRecords.filter((record) => Number(record.late_minutes || 0) > 0).length;
-      const leave = statusOverrides.filter((item) =>
-        item.user_id === profile.user_id &&
-        item.date_key.startsWith(monthKey) &&
-        item.status === "LIBUR"
-      ).length;
       const absent = statusOverrides.filter((item) =>
         item.user_id === profile.user_id &&
         item.date_key.startsWith(monthKey) &&
@@ -463,10 +453,10 @@
       ).length;
       doc.text(String(profile.full_name || "-").slice(0, 36), 14, y);
       doc.text(String(userRecords.length), 92, y);
-      doc.text(String(leave), 112, y);
-      doc.text(String(absent), 136, y);
-      doc.text(String(late), 158, y);
-      doc.text(userRecords.length || leave ? "Hadir/Libur" : "Tidak Masuk", 178, y);
+      doc.text(String(absent), 112, y);
+      doc.text(String(completed), 142, y);
+      doc.text(String(late), 166, y);
+      doc.text(absent > 0 ? "Perlu Perhatian" : userRecords.length > 0 ? "Lengkap" : "Belum Ada", 184, y);
       y += 7;
     });
 

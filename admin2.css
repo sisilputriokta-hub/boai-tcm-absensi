@@ -277,8 +277,6 @@ body {
 }
 .metric-present { background:#ecfdf5;color:#047857; }
 .metric-present b { color:#047857; }
-.metric-leave { background:#fff7ed;color:#c2410c; }
-.metric-leave b { color:#c2410c; }
 .metric-absent { background:#fff1f2;color:#be123c; }
 .metric-absent b { color:#be123c; }
 .metric-punch { background:#eff6ff;color:#1d4ed8; }
