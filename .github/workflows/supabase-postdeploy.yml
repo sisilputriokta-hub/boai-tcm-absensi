@@ -26,3 +26,4 @@ jobs:
         run: |
           test -n "$SUPABASE_DB_URL"
           psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261231145500_attendance_10m.sql
+          psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20270102150000_attendance_manual_status.sql

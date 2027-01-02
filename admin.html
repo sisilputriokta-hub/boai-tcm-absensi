@@ -49,6 +49,7 @@
         <div class="admin-stat"><span class="stat-icon green">IN</span><div><span>Masuk Tanggal Dipilih</span><strong id="admin-total-in">0</strong></div></div>
         <div class="admin-stat"><span class="stat-icon amber">OUT</span><div><span>Sudah Pulang</span><strong id="admin-total-out">0</strong></div></div>
         <div class="admin-stat"><span class="stat-icon red">OFF</span><div><span>Tidak Masuk</span><strong id="admin-total-absent">0</strong></div></div>
+        <div class="admin-stat"><span class="stat-icon">L</span><div><span>Libur</span><strong id="admin-total-leave">0</strong></div></div>
       </div>
 
       <section class="admin-card">
@@ -60,8 +61,9 @@
         <label class="field" style="min-width:220px"><span>Status</span>
           <select id="admin-status-filter">
             <option value="ALL">Semua status</option>
-            <option value="CHECKED_IN">Belum pulang</option>
-            <option value="COMPLETED">Sudah pulang</option>
+            <option value="HADIR">Hadir</option>
+            <option value="TIDAK_HADIR">Tidak Hadir</option>
+            <option value="LIBUR">Libur</option>
           </select>
         </label>
         <label class="field" style="min-width:220px;flex:1"><span>Cari</span><input id="admin-search" type="search" placeholder="Nama atau email karyawan"></label>
@@ -72,7 +74,7 @@
       <div class="admin-table-wrap">
         <table class="admin-table">
           <thead>
-            <tr><th>Karyawan</th><th>Email</th><th>Waktu Datang</th><th>Waktu Pulang</th><th>Durasi</th><th>Terlambat</th><th>Status</th></tr>
+            <tr><th>Karyawan</th><th>Email</th><th>Waktu Datang</th><th>Waktu Pulang</th><th>Durasi</th><th>Terlambat</th><th>Pilih Status</th></tr>
           </thead>
           <tbody id="admin-attendance-body"></tbody>
         </table>
@@ -95,7 +97,7 @@
       </div>
       <div class="admin-table-wrap">
         <table class="admin-table">
-          <thead><tr><th>Karyawan</th><th>Hari Hadir</th><th>Sudah Pulang</th><th>Terlambat</th><th>Total Jam</th><th>Status Bulan Ini</th></tr></thead>
+          <thead><tr><th>Karyawan</th><th>Hari Hadir</th><th>Hari Libur</th><th>Tidak Hadir</th><th>Sudah Pulang</th><th>Terlambat</th><th>Total Jam</th><th>Status Bulan Ini</th></tr></thead>
           <tbody id="admin-monthly-body"></tbody>
         </table>
       </div>

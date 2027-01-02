@@ -17,6 +17,7 @@
 
   let session = null;
   let attendance = [];
+  let statusOverrides = [];
   let profiles = [];
   let realtimeChannel = null;
 
@@ -69,12 +70,16 @@
 
   async function loadData() {
     await verifyAdmin();
-    const [profilesRes, attendanceRes] = await Promise.all([
+    const [profilesRes, attendanceRes, statusRes] = await Promise.all([
       supabase.rpc("get_admin_profiles", { target_user: session.user.id }),
       supabase.rpc("get_admin_attendance", { target_user: session.user.id }),
+      supabase
+        .from("attendance_status_overrides")
+        .select("user_id,date_key,status,note"),
     ]);
     if (profilesRes.error) throw profilesRes.error;
     if (attendanceRes.error) throw attendanceRes.error;
+    if (statusRes.error) throw statusRes.error;
 
     const allProfiles = profilesRes.data || [];
     profiles = allProfiles.filter((profile) =>
@@ -82,6 +87,7 @@
     );
     const profileIds = new Set(profiles.map((profile) => profile.user_id));
     attendance = (attendanceRes.data || []).filter((record) => profileIds.has(record.user_id));
+    statusOverrides = (statusRes.data || []).filter((item) => profileIds.has(item.user_id));
     renderDashboard();
   }
 
@@ -98,10 +104,14 @@
     const recordMap = new Map(attendance
       .filter((record) => record.date_key === dateKey)
       .map((record) => [record.user_id, record]));
+    const overrideMap = new Map(statusOverrides
+      .filter((item) => item.date_key === dateKey)
+      .map((item) => [item.user_id, item]));
 
     return activeProfiles().map((profile) => ({
       profile,
       record: recordMap.get(profile.user_id) || null,
+      override: overrideMap.get(profile.user_id) || null,
     })).sort((left, right) => compareNames(left.profile, right.profile));
   }
 
@@ -109,22 +119,33 @@
     const dateKey = selectedDate();
     const monthKey = monthlyPrefix();
     const employeeStatus = buildEmployeeStatus(dateKey);
-    const present = employeeStatus.filter((item) => item.record);
-    const absent = employeeStatus.filter((item) => !item.record);
-    const completed = present.filter((item) => item.record.status === "COMPLETED");
+    const effectiveStatus = (item) => item.override?.status || (item.record
+      ? (item.record.status === "COMPLETED" ? "HADIR" : "HADIR")
+      : "TIDAK_HADIR");
+    const present = employeeStatus.filter((item) => effectiveStatus(item) === "HADIR");
+    const absent = employeeStatus.filter((item) => effectiveStatus(item) === "TIDAK_HADIR");
+    const leave = employeeStatus.filter((item) => effectiveStatus(item) === "LIBUR");
+    const completed = employeeStatus.filter((item) => item.record?.status === "COMPLETED");
     const monthlyRecords = attendance.filter((record) => record.date_key.startsWith(monthKey));
     const monthlyPresentUsers = new Set(monthlyRecords.map((record) => record.user_id));
     const monthlyLate = monthlyRecords.filter((record) => Number(record.late_minutes || 0) > 0).length;
+    const monthlyLeave = statusOverrides.filter((item) =>
+      item.date_key.startsWith(monthKey) && item.status === "LIBUR"
+    ).length;
+    const monthlyAbsent = statusOverrides.filter((item) =>
+      item.date_key.startsWith(monthKey) && item.status === "TIDAK_HADIR"
+    ).length;
 
     $("admin-total-users").textContent = String(profiles.length);
     $("admin-total-in").textContent = String(present.length);
     $("admin-total-out").textContent = String(completed.length);
     $("admin-total-absent").textContent = String(absent.length);
+    $("admin-total-leave").textContent = String(leave.length);
     $("admin-selected-date").textContent = formatDate(dateKey);
     $("admin-month-summary").textContent =
-      `${monthKey} • ${monthlyRecords.length} catatan hadir • ${monthlyPresentUsers.size} karyawan hadir`;
+      `${monthKey} • ${monthlyRecords.length} catatan GPS • ${monthlyLeave} hari libur • ${monthlyAbsent} hari tidak hadir`;
     $("admin-month-present").textContent = String(monthlyPresentUsers.size);
-    $("admin-month-absent").textContent = String(Math.max(0, profiles.length - monthlyPresentUsers.size));
+    $("admin-month-absent").textContent = String(monthlyAbsent);
     $("admin-month-late").textContent = String(monthlyLate);
     $("admin-month-records").textContent = String(monthlyRecords.length);
     renderRows(employeeStatus);
@@ -135,21 +156,24 @@
   function renderRows(employeeStatus) {
     const query = $("admin-search").value.trim().toLowerCase();
     const statusFilter = $("admin-status-filter").value;
-    const filtered = employeeStatus.filter(({ profile, record }) => {
-      const status = record ? (record.status === "COMPLETED" ? "COMPLETED" : "CHECKED_IN") : "ABSENT";
+    const filtered = employeeStatus.filter(({ profile, record, override }) => {
+      const status = override?.status || (record ? "HADIR" : "TIDAK_HADIR");
       const matchesStatus = statusFilter === "ALL" || status === statusFilter;
       const matchesQuery = !query || `${profile.full_name || ""} ${profile.email || ""} ${profile.employee_code || ""}`
         .toLowerCase().includes(query);
       return matchesStatus && matchesQuery;
     });
 
-    $("admin-attendance-body").innerHTML = filtered.map(({ profile, record }) => {
-      const status = record
-        ? (record.status === "COMPLETED" ? "Sudah Pulang" : "Belum Pulang")
-        : "Tidak Masuk";
-      const statusClass = record
-        ? (record.status === "COMPLETED" ? "completed" : "checked-in")
-        : "absent";
+    $("admin-attendance-body").innerHTML = filtered.map(({ profile, record, override }) => {
+      const effective = override?.status || (record ? "HADIR" : "TIDAK_HADIR");
+      const statusLabel = {
+        HADIR: record?.status === "COMPLETED" ? "Sudah Pulang" : "Hadir",
+        TIDAK_HADIR: "Tidak Masuk",
+        LIBUR: "Libur",
+      }[effective];
+      const statusClass = effective === "HADIR"
+        ? (record?.status === "COMPLETED" ? "completed" : "checked-in")
+        : effective === "LIBUR" ? "leave" : "absent";
       return `<tr>
         <td><strong>${escapeHtml(profile.full_name || "-")}</strong><small>${escapeHtml(profile.employee_code || "-")}</small></td>
         <td>${escapeHtml(profile.email || "-")}</td>
@@ -157,7 +181,13 @@
         <td>${record ? formatTime(record.check_out_at) : "--:--"}</td>
         <td>${record ? formatDuration(record.work_duration_minutes) : "-"}</td>
         <td>${record ? (record.late_minutes > 0 ? `${record.late_minutes} menit` : "Tepat waktu") : "-"}</td>
-        <td><span class="status-badge ${statusClass}">${status}</span></td>
+        <td>
+          <select class="status-select ${statusClass}" data-status-user="${escapeHtml(profile.user_id)}">
+            <option value="HADIR" ${effective === "HADIR" ? "selected" : ""}>Hadir</option>
+            <option value="TIDAK_HADIR" ${effective === "TIDAK_HADIR" ? "selected" : ""}>Tidak Hadir</option>
+            <option value="LIBUR" ${effective === "LIBUR" ? "selected" : ""}>Libur</option>
+          </select>
+        </td>
       </tr>`;
     }).join("") || '<tr><td colspan="7" class="empty-row">Tidak ada data untuk filter ini.</td></tr>';
   }
@@ -173,21 +203,38 @@
 
     const rows = employeeStatus.map(({ profile }) => {
       const records = recordsByUser.get(profile.user_id) || [];
+      const leaveDays = statusOverrides.filter((item) =>
+        item.user_id === profile.user_id &&
+        item.date_key.startsWith(monthKey) &&
+        item.status === "LIBUR"
+      ).length;
+      const absentDays = statusOverrides.filter((item) =>
+        item.user_id === profile.user_id &&
+        item.date_key.startsWith(monthKey) &&
+        item.status === "TIDAK_HADIR"
+      ).length;
+      const manualPresent = statusOverrides.filter((item) =>
+        item.user_id === profile.user_id &&
+        item.date_key.startsWith(monthKey) &&
+        item.status === "HADIR"
+      ).length;
       const workingDays = records.length;
       const completed = records.filter((record) => record.status === "COMPLETED").length;
       const late = records.filter((record) => Number(record.late_minutes || 0) > 0).length;
       const minutes = records.reduce((sum, record) => sum + Number(record.work_duration_minutes || 0), 0);
-      return { profile, workingDays, completed, late, minutes };
+      return { profile, workingDays: workingDays + manualPresent, completed, late, minutes, leaveDays, absentDays };
     }).sort((left, right) => compareNames(left.profile, right.profile));
 
     $("admin-monthly-body").innerHTML = rows.map((row) => `<tr>
       <td><strong>${escapeHtml(row.profile.full_name || "-")}</strong><small>${escapeHtml(row.profile.department || "-")}</small></td>
       <td>${row.workingDays} hari</td>
+      <td>${row.leaveDays} hari</td>
+      <td>${row.absentDays} hari</td>
       <td>${row.completed} hari</td>
       <td>${row.late} kali</td>
       <td>${Math.floor(row.minutes / 60)}j ${row.minutes % 60}m</td>
-      <td><span class="status-badge ${row.workingDays > 0 ? "completed" : "absent"}">${row.workingDays > 0 ? "Ada Kehadiran" : "Belum Hadir"}</span></td>
-    </tr>`).join("") || '<tr><td colspan="6" class="empty-row">Tidak ada profil karyawan.</td></tr>';
+      <td><span class="status-badge ${row.absentDays > 0 ? "absent" : "completed"}">${row.absentDays > 0 ? "Ada Ketidakhadiran" : "Kehadiran Lengkap"}</span></td>
+    </tr>`).join("") || '<tr><td colspan="8" class="empty-row">Tidak ada profil karyawan.</td></tr>';
   }
 
   function renderProfiles() {
@@ -209,6 +256,32 @@
   async function resetFace(userId) {
     if (!confirm("Reset biometrik wajah karyawan ini?")) return;
     const { error } = await supabase.rpc("admin_reset_face", { target_user: userId });
+    if (error) throw error;
+    await loadData();
+  }
+
+  async function saveEmployeeStatus(userId, status) {
+    const dateKey = selectedDate();
+    const monthKey = dateKey.slice(0, 7);
+    if (status === "LIBUR") {
+      const leaveCount = statusOverrides.filter((item) =>
+        item.user_id === userId &&
+        item.date_key.startsWith(monthKey) &&
+        item.status === "LIBUR" &&
+        item.date_key !== dateKey
+      ).length;
+      if (leaveCount >= 4) throw new Error("Kuota libur bulanan maksimal 4 hari sudah tercapai.");
+    }
+    const { error } = await supabase
+      .from("attendance_status_overrides")
+      .upsert({
+        user_id: userId,
+        date_key: dateKey,
+        status,
+        note: "",
+        set_by: session.user.id,
+        updated_at: new Date().toISOString(),
+      }, { onConflict: "user_id,date_key" });
     if (error) throw error;
     await loadData();
   }
@@ -258,7 +331,12 @@
       return { profile, userRecords };
     }).sort((left, right) => compareNames(left.profile, right.profile));
     const presentUsers = new Set(records.map((record) => record.user_id)).size;
-    const absentUsers = Math.max(0, profiles.length - presentUsers);
+    const leaveCount = statusOverrides.filter((item) =>
+      item.date_key.startsWith(monthKey) && item.status === "LIBUR"
+    ).length;
+    const absentUsers = statusOverrides.filter((item) =>
+      item.date_key.startsWith(monthKey) && item.status === "TIDAK_HADIR"
+    ).length;
     const lateCount = records.filter((record) => Number(record.late_minutes || 0) > 0).length;
 
     doc.setFont("helvetica", "bold");
@@ -268,16 +346,17 @@
     doc.text(`Rekap Absensi Bulanan ${monthKey}`, 105, 26, { align: "center" });
     doc.setFont("helvetica", "normal");
     doc.setFontSize(9);
-    doc.text(`Periode: ${monthKey} | Hadir: ${presentUsers} | Tidak masuk: ${absentUsers} | Terlambat: ${lateCount}`, 14, 36);
+    doc.text(`Periode: ${monthKey} | Hadir: ${presentUsers} | Libur: ${leaveCount} | Tidak masuk: ${absentUsers} | Terlambat: ${lateCount}`, 14, 36);
     doc.line(14, 40, 196, 40);
 
     let y = 48;
     doc.setFont("helvetica", "bold");
     doc.text("Nama", 14, y);
     doc.text("Hari", 92, y);
-    doc.text("Pulang", 112, y);
-    doc.text("Telat", 136, y);
-    doc.text("Status", 158, y);
+    doc.text("Libur", 112, y);
+    doc.text("Tidak", 136, y);
+    doc.text("Telat", 158, y);
+    doc.text("Status", 178, y);
     y += 6;
     doc.setFont("helvetica", "normal");
 
@@ -288,11 +367,22 @@
       }
       const completed = userRecords.filter((record) => record.status === "COMPLETED").length;
       const late = userRecords.filter((record) => Number(record.late_minutes || 0) > 0).length;
+      const leave = statusOverrides.filter((item) =>
+        item.user_id === profile.user_id &&
+        item.date_key.startsWith(monthKey) &&
+        item.status === "LIBUR"
+      ).length;
+      const absent = statusOverrides.filter((item) =>
+        item.user_id === profile.user_id &&
+        item.date_key.startsWith(monthKey) &&
+        item.status === "TIDAK_HADIR"
+      ).length;
       doc.text(String(profile.full_name || "-").slice(0, 36), 14, y);
       doc.text(String(userRecords.length), 92, y);
-      doc.text(String(completed), 112, y);
-      doc.text(String(late), 136, y);
-      doc.text(userRecords.length ? "Hadir" : "Tidak Masuk", 158, y);
+      doc.text(String(leave), 112, y);
+      doc.text(String(absent), 136, y);
+      doc.text(String(late), 158, y);
+      doc.text(userRecords.length || leave ? "Hadir/Libur" : "Tidak Masuk", 178, y);
       y += 7;
     });
 
@@ -342,6 +432,15 @@
   $("admin-profile-body").addEventListener("click", (event) => {
     const button = event.target.closest("[data-reset-face]");
     if (button) resetFace(button.dataset.resetFace).catch((error) => alert(error.message));
+  });
+  $("admin-attendance-body").addEventListener("change", (event) => {
+    const select = event.target.closest("[data-status-user]");
+    if (!select) return;
+    saveEmployeeStatus(select.dataset.statusUser, select.value)
+      .catch((error) => {
+        alert(error.message);
+        loadData();
+      });
   });
 
   supabase.auth.getSession().then(({ data }) => {

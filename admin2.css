@@ -221,6 +221,21 @@ body {
 .status-badge.completed { color:#6ee7b7;background:rgba(16,185,129,.12); }
 .status-badge.checked-in { color:#93c5fd;background:rgba(59,130,246,.12); }
 .status-badge.absent { color:#fca5a5;background:rgba(239,68,68,.12); }
+.status-badge.leave { color:#fde68a;background:rgba(245,158,11,.12); }
+.status-select {
+  min-width:132px;
+  padding:7px 9px;
+  border:1px solid rgba(148,163,184,.24);
+  border-radius:9px;
+  color:#eaf1ff;
+  background:#111d31;
+  font-size:12px;
+  font-weight:700;
+}
+.status-select.leave { border-color:rgba(245,158,11,.35); }
+.status-select.absent { border-color:rgba(239,68,68,.35); }
+.status-select.completed,
+.status-select.checked-in { border-color:rgba(16,185,129,.35); }
 
 .admin-section-title-spaced {
   justify-content:space-between;
