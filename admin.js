@@ -240,18 +240,33 @@
       const completed = records.filter((record) => record.status === "COMPLETED").length;
       const late = records.filter((record) => Number(record.late_minutes || 0) > 0).length;
       const minutes = records.reduce((sum, record) => sum + Number(record.work_duration_minutes || 0), 0);
-      return { profile, workingDays: workingDays + manualPresent, completed, late, minutes, leaveDays, absentDays };
+      const attendanceScore = workingDays + manualPresent;
+      const summary = absentDays > 0
+        ? "Perlu Perhatian"
+        : leaveDays > 0
+          ? "Ada Hari Libur"
+          : "Kehadiran Lengkap";
+      return {
+        profile,
+        workingDays: attendanceScore,
+        completed,
+        late,
+        minutes,
+        leaveDays,
+        absentDays,
+        summary,
+      };
     }).sort((left, right) => compareNames(left.profile, right.profile));
 
     $("admin-monthly-body").innerHTML = rows.map((row) => `<tr>
       <td><strong>${escapeHtml(row.profile.full_name || "-")}</strong><small>${escapeHtml(row.profile.department || "-")}</small></td>
-      <td>${row.workingDays} hari</td>
-      <td>${row.leaveDays} hari</td>
-      <td>${row.absentDays} hari</td>
-      <td>${row.completed} hari</td>
-      <td>${row.late} kali</td>
-      <td>${Math.floor(row.minutes / 60)}j ${row.minutes % 60}m</td>
-      <td><span class="status-badge ${row.absentDays > 0 ? "absent" : "completed"}">${row.absentDays > 0 ? "Ada Ketidakhadiran" : "Kehadiran Lengkap"}</span></td>
+      <td><span class="metric metric-present"><b>${row.workingDays}</b> hari hadir</span></td>
+      <td><span class="metric metric-leave"><b>${row.leaveDays}</b> hari libur</span></td>
+      <td><span class="metric metric-absent"><b>${row.absentDays}</b> hari tidak hadir</span></td>
+      <td><span class="metric metric-punch"><b>${row.completed}</b> hari pulang</span></td>
+      <td><span class="metric metric-late"><b>${row.late}</b> kali terlambat</span></td>
+      <td><strong>${Math.floor(row.minutes / 60)}j ${row.minutes % 60}m</strong></td>
+      <td><span class="status-badge ${row.absentDays > 0 ? "absent" : row.leaveDays > 0 ? "leave" : "completed"}">${row.summary}</span></td>
     </tr>`).join("") || '<tr><td colspan="8" class="empty-row">Tidak ada profil karyawan.</td></tr>';
   }
 

@@ -260,6 +260,31 @@ body {
 .status-badge.checked-in { color:#93c5fd;background:rgba(59,130,246,.12); }
 .status-badge.absent { color:#fca5a5;background:rgba(239,68,68,.12); }
 .status-badge.leave { color:#fde68a;background:rgba(245,158,11,.12); }
+.metric {
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  white-space:nowrap;
+  padding:6px 9px;
+  border-radius:9px;
+  font-size:12px;
+  background:#f8fafc;
+  color:#475569;
+}
+.metric b {
+  font-size:15px;
+  color:#0f172a;
+}
+.metric-present { background:#ecfdf5;color:#047857; }
+.metric-present b { color:#047857; }
+.metric-leave { background:#fff7ed;color:#c2410c; }
+.metric-leave b { color:#c2410c; }
+.metric-absent { background:#fff1f2;color:#be123c; }
+.metric-absent b { color:#be123c; }
+.metric-punch { background:#eff6ff;color:#1d4ed8; }
+.metric-punch b { color:#1d4ed8; }
+.metric-late { background:#fefce8;color:#a16207; }
+.metric-late b { color:#a16207; }
 .status-select {
   min-width:132px;
   padding:7px 9px;
