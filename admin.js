@@ -18,6 +18,7 @@
   let session = null;
   let attendance = [];
   let statusOverrides = [];
+  let leaveRequests = [];
   let profiles = [];
   let realtimeChannel = null;
 
@@ -70,17 +71,23 @@
 
   async function loadData() {
     await verifyAdmin();
-    const [profilesRes, attendanceRes, statusRes] = await Promise.all([
+    const [profilesRes, attendanceRes, statusRes, leaveRequestsRes] = await Promise.all([
       supabase.rpc("get_admin_profiles", { target_user: session.user.id }),
       supabase.rpc("get_admin_attendance", { target_user: session.user.id }),
       supabase
         .from("attendance_status_overrides")
         .select("user_id,date_key,status,note"),
+      supabase
+        .from("leave_requests")
+        .select("id,user_id,date_key,status,note,created_at")
+        .order("created_at", { ascending: false }),
     ]);
     if (profilesRes.error) throw profilesRes.error;
     if (attendanceRes.error) throw attendanceRes.error;
     const manualStatusUnavailable = statusRes.error?.code === "42P01";
     if (statusRes.error && !manualStatusUnavailable) throw statusRes.error;
+    const requestUnavailable = leaveRequestsRes.error?.code === "42P01";
+    if (leaveRequestsRes.error && !requestUnavailable) throw leaveRequestsRes.error;
 
     const allProfiles = profilesRes.data || [];
     profiles = allProfiles.filter((profile) =>
@@ -91,6 +98,9 @@
     statusOverrides = manualStatusUnavailable
       ? []
       : (statusRes.data || []).filter((item) => profileIds.has(item.user_id));
+    leaveRequests = requestUnavailable
+      ? []
+      : (leaveRequestsRes.data || []).filter((item) => profileIds.has(item.user_id));
     if (manualStatusUnavailable) {
       $("admin-status").textContent =
         "Dashboard aktif • Migrasi status manual belum dijalankan di Supabase";
@@ -157,6 +167,7 @@
     $("admin-month-records").textContent = String(monthlyRecords.length);
     renderRows(employeeStatus);
     renderMonthly(employeeStatus, monthKey);
+    renderLeaveRequests();
     renderProfiles();
   }
 
@@ -258,6 +269,55 @@
       <td><span class="status-badge ${profile.face_enrolled ? "completed" : "absent"}">${profile.face_enrolled ? "Terdaftar" : "Belum"}</span></td>
       <td><button class="btn btn-small" data-reset-face="${escapeHtml(profile.user_id)}">${profile.face_enrolled ? "Reset Wajah" : "Belum Ada"}</button></td>
     </tr>`).join("") || '<tr><td colspan="6" class="empty-row">Tidak ada profil karyawan.</td></tr>';
+  }
+
+  function renderLeaveRequests() {
+    const pending = leaveRequests.filter((request) => request.status === "PENDING");
+    const container = $("admin-leave-request-body");
+    container.innerHTML = pending.map((request) => {
+      const profile = profiles.find((item) => item.user_id === request.user_id) || {};
+      return `<tr>
+        <td><strong>${escapeHtml(profile.full_name || "-")}</strong><small>${escapeHtml(profile.email || "-")}</small></td>
+        <td>${escapeHtml(formatDate(request.date_key))}</td>
+        <td>${escapeHtml(request.note || "-")}</td>
+        <td><span class="status-badge leave">Menunggu</span></td>
+        <td>
+          <button class="btn btn-small" data-leave-action="APPROVED" data-request-id="${escapeHtml(request.id)}">Setujui</button>
+          <button class="btn btn-small btn-danger" data-leave-action="REJECTED" data-request-id="${escapeHtml(request.id)}">Tolak</button>
+        </td>
+      </tr>`;
+    }).join("") || '<tr><td colspan="5" class="empty-row">Tidak ada permintaan libur yang menunggu persetujuan.</td></tr>';
+  }
+
+  async function decideLeaveRequest(requestId, decision) {
+    const request = leaveRequests.find((item) => item.id === requestId);
+    if (!request) return;
+    if (decision === "APPROVED") {
+      const leaveCount = statusOverrides.filter((item) =>
+        item.user_id === request.user_id &&
+        item.date_key.startsWith(request.date_key.slice(0, 7)) &&
+        item.status === "LIBUR" &&
+        item.date_key !== request.date_key
+      ).length;
+      if (leaveCount >= 4) throw new Error("Kuota libur bulanan karyawan sudah maksimal 4 hari.");
+      const { error: overrideError } = await supabase
+        .from("attendance_status_overrides")
+        .upsert({
+          user_id: request.user_id,
+          date_key: request.date_key,
+          status: "LIBUR",
+          note: request.note || "",
+          set_by: session.user.id,
+          updated_at: new Date().toISOString(),
+        }, { onConflict: "user_id,date_key" });
+      if (overrideError) throw overrideError;
+    }
+    const { error } = await supabase
+      .from("leave_requests")
+      .update({ status: decision, decided_by: session.user.id, decided_at: new Date().toISOString() })
+      .eq("id", requestId);
+    if (error) throw error;
+    await loadData();
   }
 
   async function resetFace(userId) {
@@ -439,6 +499,12 @@
   $("admin-profile-body").addEventListener("click", (event) => {
     const button = event.target.closest("[data-reset-face]");
     if (button) resetFace(button.dataset.resetFace).catch((error) => alert(error.message));
+  });
+  $("admin-leave-request-body").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-leave-action]");
+    if (!button) return;
+    decideLeaveRequest(button.dataset.requestId, button.dataset.leaveAction)
+      .catch((error) => alert(error.message));
   });
   $("admin-attendance-body").addEventListener("change", (event) => {
     const select = event.target.closest("[data-status-user]");

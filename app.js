@@ -429,7 +429,7 @@
     const titles = {
       dashboard: ["Beranda", "Ringkasan absensi harian & pemindaian wajah"],
       history: ["Riwayat Absensi", "Seluruh catatan masuk & pulang dari Supabase"],
-      profile: ["Profil & Shift", "Atur biometrik wajah, NIP, departemen, dan jam kerja"],
+      profile: ["Profil & Shift", "Atur NIP, departemen, jam kerja, dan permintaan libur"],
     };
     $("page-title").textContent = titles[tabName][0];
     $("page-subtitle").textContent = titles[tabName][1];
@@ -502,6 +502,51 @@
       if (notify) showToast("Data berhasil disinkronkan dari Supabase.", "success");
     } catch (err) {
       showToast(err?.message || "Gagal memuat data Supabase.", "error");
+    }
+
+    async function submitLeaveRequest() {
+      const dateKey = $("leave-request-date").value;
+      const note = $("leave-request-note").value.trim();
+      if (!dateKey) {
+        showToast("Pilih tanggal libur terlebih dahulu.", "error");
+        return;
+      }
+      if (dateKey < todayKey()) {
+        showToast("Tanggal libur tidak boleh sebelum hari ini.", "error");
+        return;
+      }
+      const monthKey = dateKey.slice(0, 7);
+      const [existing, monthRequests] = await Promise.all([
+        supabase
+          .from("leave_requests")
+          .select("id,status")
+          .eq("user_id", state.session.user.id)
+          .eq("date_key", dateKey)
+          .maybeSingle(),
+        supabase
+          .from("leave_requests")
+          .select("id,status")
+          .eq("user_id", state.session.user.id)
+          .like("date_key", `${monthKey}%`)
+          .in("status", ["PENDING", "APPROVED"]),
+      ]);
+      if (existing.error) throw existing.error;
+      if (monthRequests.error) throw monthRequests.error;
+      if (existing.data) throw new Error("Permintaan libur untuk tanggal ini sudah ada.");
+      if ((monthRequests.data || []).length >= 4) {
+        throw new Error("Kuota permintaan libur bulanan maksimal 4 hari.");
+      }
+      const { error } = await supabase
+        .from("leave_requests")
+        .insert({
+          user_id: state.session.user.id,
+          date_key: dateKey,
+          status: "PENDING",
+          note: note.slice(0, 160),
+        });
+      if (error) throw error;
+      $("leave-request-note").value = "";
+      showToast("Permintaan libur dikirim dan menunggu persetujuan admin.", "success");
     }
   }
 
@@ -747,6 +792,19 @@
       showToast(err?.message || "Gagal menyimpan profil.", "error");
     } finally {
       $("btn-save-profile").disabled = false;
+    }
+  });
+
+  $("leave-request-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const button = $("btn-submit-leave");
+    button.disabled = true;
+    try {
+      await submitLeaveRequest();
+    } catch (error) {
+      showToast(error?.message || "Gagal mengirim permintaan libur.", "error");
+    } finally {
+      button.disabled = false;
     }
   });
 

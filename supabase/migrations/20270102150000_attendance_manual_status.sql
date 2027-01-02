@@ -9,6 +9,40 @@ create table if not exists public.attendance_status_overrides (
   primary key (user_id, date_key)
 );
 
+create table if not exists public.leave_requests (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  date_key text not null check (date_key ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'),
+  status text not null default 'PENDING' check (status in ('PENDING', 'APPROVED', 'REJECTED')),
+  note text not null default '' check (char_length(note) <= 160),
+  decided_by uuid null references auth.users(id),
+  decided_at timestamptz null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (user_id, date_key)
+);
+
+alter table public.leave_requests enable row level security;
+
+drop policy if exists "leave_requests_own_select" on public.leave_requests;
+create policy "leave_requests_own_select"
+  on public.leave_requests for select
+  using (auth.uid() = user_id or public.is_app_admin());
+
+drop policy if exists "leave_requests_own_insert" on public.leave_requests;
+create policy "leave_requests_own_insert"
+  on public.leave_requests for insert
+  with check (auth.uid() = user_id);
+
+drop policy if exists "leave_requests_admin_update" on public.leave_requests;
+create policy "leave_requests_admin_update"
+  on public.leave_requests for update
+  using (public.is_app_admin())
+  with check (public.is_app_admin());
+
+grant select, insert on public.leave_requests to authenticated;
+grant update on public.leave_requests to authenticated;
+
 create or replace function public.enforce_monthly_leave_limit()
 returns trigger
 language plpgsql

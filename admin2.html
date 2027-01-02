@@ -39,7 +39,7 @@
       <div class="admin-welcome">
         <div>
           <h2>Ringkasan Kehadiran</h2>
-          <p>Pantau absensi karyawan langsung dari Supabase.</p>
+          <p>Pantau kehadiran, libur, dan ketidakhadiran karyawan langsung dari Supabase.</p>
         </div>
         <span class="live-badge"><span></span> Sinkronisasi aktif</span>
       </div>
@@ -49,7 +49,7 @@
         <div class="admin-stat"><span class="stat-icon green">IN</span><div><span>Masuk Tanggal Dipilih</span><strong id="admin-total-in">0</strong></div></div>
         <div class="admin-stat"><span class="stat-icon amber">OUT</span><div><span>Sudah Pulang</span><strong id="admin-total-out">0</strong></div></div>
         <div class="admin-stat"><span class="stat-icon red">OFF</span><div><span>Tidak Masuk</span><strong id="admin-total-absent">0</strong></div></div>
-        <div class="admin-stat"><span class="stat-icon">L</span><div><span>Libur</span><strong id="admin-total-leave">0</strong></div></div>
+        <div class="admin-stat"><span class="stat-icon">L</span><div><span>Libur Dipilih</span><strong id="admin-total-leave">0</strong></div></div>
       </div>
 
       <section class="admin-card">
@@ -69,6 +69,9 @@
         <label class="field" style="min-width:220px;flex:1"><span>Cari</span><input id="admin-search" type="search" placeholder="Nama atau email karyawan"></label>
         <button id="admin-refresh" class="btn">Sinkronkan</button>
         <button id="admin-export" class="btn">Ekspor CSV Tanggal</button>
+      </div>
+      <div class="admin-inline-help">
+        Pilih status pada kolom terakhir. Status manual admin dapat dipakai untuk tanggal yang tidak memiliki catatan GPS.
       </div>
 
       <div class="admin-table-wrap">
@@ -105,7 +108,19 @@
 
       <section class="admin-card">
       <div class="admin-section-title">
-        <div><h2>Kontrol Akun Karyawan</h2><p>Kelola status biometrik wajah profil karyawan.</p></div>
+        <div><h2>Permintaan Libur Karyawan</h2><p>Setujui atau tolak permintaan libur pada tanggal yang dipilih karyawan.</p></div>
+      </div>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead><tr><th>Karyawan</th><th>Tanggal</th><th>Alasan</th><th>Status</th><th>Aksi</th></tr></thead>
+          <tbody id="admin-leave-request-body"></tbody>
+        </table>
+      </div>
+      </section>
+
+      <section class="admin-card">
+      <div class="admin-section-title">
+        <div><h2>Kontrol Akun Karyawan</h2><p>Kelola profil karyawan dan status biometrik wajah.</p></div>
       </div>
       <div class="admin-table-wrap">
         <table class="admin-table">

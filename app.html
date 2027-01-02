@@ -241,6 +241,20 @@
             </div>
             <button id="btn-save-profile" class="btn btn-primary" type="submit">Simpan Perubahan</button>
           </form>
+
+          <form id="leave-request-form" class="panel-card form-stack">
+            <h3>Permintaan Libur</h3>
+            <p class="muted small">Pilih tanggal libur yang diinginkan. Permintaan akan menunggu persetujuan admin dan maksimal 4 hari per bulan.</p>
+            <label class="field">
+              <span>Tanggal Libur</span>
+              <input id="leave-request-date" type="date" required />
+            </label>
+            <label class="field">
+              <span>Alasan</span>
+              <textarea id="leave-request-note" maxlength="160" rows="3" placeholder="Contoh: urusan keluarga"></textarea>
+            </label>
+            <button id="btn-submit-leave" class="btn btn-primary" type="submit">Kirim Permintaan Libur</button>
+          </form>
         </div>
       </section>
     </main>
