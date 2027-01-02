@@ -584,6 +584,76 @@ body {
   flex-wrap: wrap;
 }
 
+.leave-request-card {
+  padding: 22px;
+  border: 1px solid #dbe7f5;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #ffffff, #f8fbff);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+}
+
+.leave-request-card-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  align-items: flex-start;
+  margin-bottom: 18px;
+}
+
+.leave-request-card h3 {
+  margin: 5px 0 5px;
+  color: var(--navy);
+  font-size: 18px;
+}
+
+.leave-request-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 72px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: #fff7ed;
+  color: #c2410c;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .06em;
+}
+
+.leave-request-form {
+  display: grid;
+  grid-template-columns: minmax(170px, .8fr) minmax(240px, 1.4fr) auto;
+  gap: 12px;
+  align-items: end;
+}
+
+.leave-request-form .field {
+  margin: 0;
+}
+
+.leave-request-form .btn {
+  min-height: 42px;
+  white-space: nowrap;
+}
+
+.leave-request-hint {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+@media (max-width: 720px) {
+  .leave-request-form {
+    grid-template-columns: 1fr;
+  }
+
+  .leave-request-card-head {
+    flex-direction: column;
+  }
+}
+
 .location-card {
   margin-bottom: 22px;
   overflow: hidden;

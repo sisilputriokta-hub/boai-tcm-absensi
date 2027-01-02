@@ -142,6 +142,29 @@
 
         <div id="smart-action-area" class="action-card"></div>
 
+        <section class="leave-request-card" aria-labelledby="leave-request-title">
+          <div class="leave-request-card-head">
+            <div>
+              <span class="location-eyebrow">PERMINTAAN LIBUR</span>
+              <h3 id="leave-request-title">Ajukan Libur dari Halaman Depan</h3>
+              <p class="muted small">Pilih tanggal, isi alasan, lalu kirim. Maksimal 4 hari libur disetujui setiap bulan.</p>
+            </div>
+            <span class="leave-request-icon" aria-hidden="true">LIBUR</span>
+          </div>
+          <form id="leave-request-form" class="leave-request-form">
+            <label class="field">
+              <span>Tanggal Libur</span>
+              <input id="leave-request-date" type="date" required />
+            </label>
+            <label class="field">
+              <span>Alasan</span>
+              <input id="leave-request-note" type="text" maxlength="160" placeholder="Contoh: urusan keluarga" />
+            </label>
+            <button id="btn-submit-leave" class="btn btn-primary" type="submit">Kirim Permintaan Libur</button>
+          </form>
+          <p class="leave-request-hint">Permintaan menunggu persetujuan admin. Setelah disetujui, tanggal tersebut tercatat sebagai Libur dan tidak mengurangi hari hadir.</p>
+        </section>
+
         <section class="location-card" aria-labelledby="location-title">
           <div class="location-card-head">
             <div>
@@ -258,24 +281,6 @@
             <button id="btn-save-profile" class="btn btn-primary" type="submit">Simpan Perubahan</button>
           </form>
 
-          <form id="leave-request-form" class="panel-card form-stack">
-            <h3>Permintaan Libur</h3>
-            <ol class="muted small" style="padding-left:18px;display:grid;gap:6px">
-              <li>Pilih satu tanggal yang ingin dijadikan libur.</li>
-              <li>Isi alasan singkat, lalu tekan <b>Kirim Permintaan Libur</b>.</li>
-              <li>Permintaan menunggu persetujuan admin. Maksimal 4 permintaan libur disetujui per bulan.</li>
-              <li>Jika disetujui, tanggal tersebut akan masuk rekap sebagai Libur dan tidak mengurangi hari hadir.</li>
-            </ol>
-            <label class="field">
-              <span>Tanggal Libur</span>
-              <input id="leave-request-date" type="date" required />
-            </label>
-            <label class="field">
-              <span>Alasan</span>
-              <textarea id="leave-request-note" maxlength="160" rows="3" placeholder="Contoh: urusan keluarga"></textarea>
-            </label>
-            <button id="btn-submit-leave" class="btn btn-primary" type="submit">Kirim Permintaan Libur</button>
-          </form>
         </div>
       </section>
     </main>
