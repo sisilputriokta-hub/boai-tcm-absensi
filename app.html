@@ -244,7 +244,12 @@
 
           <form id="leave-request-form" class="panel-card form-stack">
             <h3>Permintaan Libur</h3>
-            <p class="muted small">Pilih tanggal libur yang diinginkan. Permintaan akan menunggu persetujuan admin dan maksimal 4 hari per bulan.</p>
+            <ol class="muted small" style="padding-left:18px;display:grid;gap:6px">
+              <li>Pilih satu tanggal yang ingin dijadikan libur.</li>
+              <li>Isi alasan singkat, lalu tekan <b>Kirim Permintaan Libur</b>.</li>
+              <li>Permintaan menunggu persetujuan admin. Maksimal 4 permintaan libur disetujui per bulan.</li>
+              <li>Jika disetujui, tanggal tersebut akan masuk rekap sebagai Libur dan tidak mengurangi hari hadir.</li>
+            </ol>
             <label class="field">
               <span>Tanggal Libur</span>
               <input id="leave-request-date" type="date" required />

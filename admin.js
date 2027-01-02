@@ -273,6 +273,8 @@
 
   function renderLeaveRequests() {
     const pending = leaveRequests.filter((request) => request.status === "PENDING");
+    const pendingCount = $("admin-pending-leave-count");
+    if (pendingCount) pendingCount.textContent = `${pending.length} menunggu`;
     const container = $("admin-leave-request-body");
     container.innerHTML = pending.map((request) => {
       const profile = profiles.find((item) => item.user_id === request.user_id) || {};

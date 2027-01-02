@@ -38,11 +38,23 @@
     <section id="admin-panel" class="hidden">
       <div class="admin-welcome">
         <div>
-          <h2>Ringkasan Kehadiran</h2>
-          <p>Pantau kehadiran, libur, dan ketidakhadiran karyawan langsung dari Supabase.</p>
+          <h2>Ringkasan Kehadiran Hari Ini</h2>
+          <p>Pilih tanggal untuk melihat status setiap karyawan. Semua data diperbarui otomatis.</p>
         </div>
         <span class="live-badge"><span></span> Sinkronisasi aktif</span>
       </div>
+
+      <section class="admin-guide">
+        <div>
+          <strong>Cara memakai dashboard</strong>
+          <ol>
+            <li>Pilih tanggal pada bagian <b>Absensi Per Tanggal</b>.</li>
+            <li>Gunakan kolom <b>Pilih Status</b> untuk mengubah karyawan menjadi Hadir, Tidak Hadir, atau Libur.</li>
+            <li>Periksa permintaan libur pada bagian terpisah, lalu pilih <b>Setujui</b> atau <b>Tolak</b>.</li>
+            <li>Pilih bulan pada <b>Rekap Bulanan</b>, lalu unduh PDF atau CSV.</li>
+          </ol>
+        </div>
+      </section>
 
       <div class="admin-stats">
         <div class="admin-stat"><span class="stat-icon">U</span><div><span>Total Karyawan</span><strong id="admin-total-users">0</strong></div></div>
@@ -108,7 +120,8 @@
 
       <section class="admin-card">
       <div class="admin-section-title">
-        <div><h2>Permintaan Libur Karyawan</h2><p>Setujui atau tolak permintaan libur pada tanggal yang dipilih karyawan.</p></div>
+        <div><h2>Permintaan Libur Karyawan</h2><p>Permintaan baru tampil di sini. Setujui untuk menjadikan tanggal itu Libur; tolak jika tidak disetujui.</p></div>
+        <span class="live-badge" id="admin-pending-leave-count">0 menunggu</span>
       </div>
       <div class="admin-table-wrap">
         <table class="admin-table">
