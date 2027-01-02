@@ -180,8 +180,8 @@
 
   function validateOperationalTime(mode) {
     const currentMinutes = getJakartaMinutes();
-    if (mode === "CHECK_IN" && (currentMinutes < 8 * 60 || currentMinutes >= 17 * 60)) {
-      throw new Error("Absen masuk hanya dapat dilakukan pada jam operasional 08.00-17.00.");
+    if (mode === "CHECK_IN" && (currentMinutes < 7 * 60 || currentMinutes >= 17 * 60)) {
+      throw new Error("Absen masuk hanya dapat dilakukan pada jam operasional 07.00-17.00.");
     }
     if (mode === "CHECK_OUT" && currentMinutes < 17 * 60) {
       throw new Error("Absen pulang baru dapat dilakukan mulai pukul 17.00.");
@@ -521,10 +521,10 @@
     $("prof-name").value = name;
     $("prof-code").value = p?.employee_code || "";
     $("prof-dept").value = p?.department || "";
-    $("prof-shift-start").value = `${pad2(p?.shift_start_hour ?? 8)}:${pad2(p?.shift_start_minute ?? 0)}`;
+    $("prof-shift-start").value = `${pad2(p?.shift_start_hour ?? 7)}:${pad2(p?.shift_start_minute ?? 0)}`;
     $("prof-shift-end").value = `${pad2(p?.shift_end_hour ?? 17)}:${pad2(p?.shift_end_minute ?? 0)}`;
 
-    $("hero-shift").textContent = `Shift ${pad2(p?.shift_start_hour ?? 8)}:${pad2(p?.shift_start_minute ?? 0)} - ${pad2(p?.shift_end_hour ?? 17)}:${pad2(p?.shift_end_minute ?? 0)}`;
+    $("hero-shift").textContent = `Shift ${pad2(p?.shift_start_hour ?? 7)}:${pad2(p?.shift_start_minute ?? 0)} - ${pad2(p?.shift_end_hour ?? 17)}:${pad2(p?.shift_end_minute ?? 0)}`;
 
     const key = todayKey();
     const todayRec = state.records.find((r) => r.date_key === key);
@@ -731,7 +731,7 @@
           full_name: fullName.slice(0, 80),
           employee_code: $("prof-code").value.trim().slice(0, 32),
           department: $("prof-dept").value.trim().slice(0, 60),
-          shift_start_hour: 8,
+          shift_start_hour: 7,
           shift_start_minute: 0,
           shift_end_hour: 17,
           shift_end_minute: 0,
