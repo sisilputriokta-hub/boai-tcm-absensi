@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="./styles2.css?v=1">
   <link rel="stylesheet" href="./admin2.css?v=1">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
   <script src="./config.js"></script>
 </head>
 <body>
@@ -25,7 +26,7 @@
     <section id="admin-login" class="admin-login-card">
       <img class="admin-login-icon" src="./boai-logo.png" alt="Logo BOAI TCM Healty" />
       <h2>Dashboard Absensi Admin</h2>
-      <p>Kelola kehadiran karyawan .</p>
+      <p>Kelola kehadiran karyawan secara aman dan real-time.</p>
       <form id="admin-login-form" class="form-stack">
         <label class="field"><span>Email Admin</span><input id="admin-email" type="email" required></label>
         <label class="field"><span>Password</span><input id="admin-password" type="password" required></label>
@@ -38,18 +39,22 @@
       <div class="admin-welcome">
         <div>
           <h2>Ringkasan Kehadiran</h2>
-          <p>Pantau absensi karyawan langsung.</p>
+          <p>Pantau absensi karyawan langsung dari Supabase.</p>
         </div>
         <span class="live-badge"><span></span> Sinkronisasi aktif</span>
       </div>
 
       <div class="admin-stats">
         <div class="admin-stat"><span class="stat-icon">U</span><div><span>Total Karyawan</span><strong id="admin-total-users">0</strong></div></div>
-        <div class="admin-stat"><span class="stat-icon green">IN</span><div><span>Datang Hari Ini</span><strong id="admin-total-in">0</strong></div></div>
+        <div class="admin-stat"><span class="stat-icon green">IN</span><div><span>Masuk Tanggal Dipilih</span><strong id="admin-total-in">0</strong></div></div>
         <div class="admin-stat"><span class="stat-icon amber">OUT</span><div><span>Sudah Pulang</span><strong id="admin-total-out">0</strong></div></div>
+        <div class="admin-stat"><span class="stat-icon red">OFF</span><div><span>Tidak Masuk</span><strong id="admin-total-absent">0</strong></div></div>
       </div>
 
       <section class="admin-card">
+      <div class="admin-section-title">
+        <div><h2>Absensi Per Tanggal</h2><p id="admin-selected-date">-</p></div>
+      </div>
       <div class="admin-toolbar">
         <label class="field" style="min-width:180px"><span>Tanggal</span><input id="admin-date" type="date"></label>
         <label class="field" style="min-width:220px"><span>Status</span>
@@ -61,15 +66,37 @@
         </label>
         <label class="field" style="min-width:220px;flex:1"><span>Cari</span><input id="admin-search" type="search" placeholder="Nama atau email karyawan"></label>
         <button id="admin-refresh" class="btn">Sinkronkan</button>
-        <button id="admin-export" class="btn">Ekspor CSV</button>
+        <button id="admin-export" class="btn">Ekspor CSV Tanggal</button>
       </div>
 
       <div class="admin-table-wrap">
         <table class="admin-table">
           <thead>
-            <tr><th>Karyawan</th><th>Email</th><th>Tanggal</th><th>Waktu Datang</th><th>Waktu Pulang</th><th>Durasi</th><th>Terlambat</th><th>Status</th></tr>
+            <tr><th>Karyawan</th><th>Email</th><th>Waktu Datang</th><th>Waktu Pulang</th><th>Durasi</th><th>Terlambat</th><th>Status</th></tr>
           </thead>
           <tbody id="admin-attendance-body"></tbody>
+        </table>
+      </div>
+      </section>
+
+      <section class="admin-card">
+      <div class="admin-section-title admin-section-title-spaced">
+        <div><h2>Rekap Kehadiran Bulanan</h2><p id="admin-month-summary">-</p></div>
+        <div class="admin-month-actions">
+          <label class="field"><span>Bulan</span><input id="admin-month" type="month"></label>
+          <button id="admin-export-pdf" class="btn btn-primary">Unduh Rekap PDF</button>
+        </div>
+      </div>
+      <div class="admin-month-stats">
+        <div><span>Karyawan Hadir</span><strong id="admin-month-present">0</strong></div>
+        <div><span>Tidak Masuk</span><strong id="admin-month-absent">0</strong></div>
+        <div><span>Terlambat</span><strong id="admin-month-late">0</strong></div>
+        <div><span>Total Catatan</span><strong id="admin-month-records">0</strong></div>
+      </div>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead><tr><th>Karyawan</th><th>Hari Hadir</th><th>Sudah Pulang</th><th>Terlambat</th><th>Total Jam</th><th>Status Bulan Ini</th></tr></thead>
+          <tbody id="admin-monthly-body"></tbody>
         </table>
       </div>
       </section>

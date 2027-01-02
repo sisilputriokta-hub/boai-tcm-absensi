@@ -111,7 +111,7 @@ body {
 
 .admin-stats {
   display: grid;
-  grid-template-columns: repeat(3,1fr);
+  grid-template-columns: repeat(4,1fr);
   gap: 16px;
   margin-bottom: 18px;
 }
@@ -152,6 +152,7 @@ body {
 
 .stat-icon.green { color:#6ee7b7;background:rgba(16,185,129,.14); }
 .stat-icon.amber { color:#fcd34d;background:rgba(245,158,11,.14); }
+.stat-icon.red { color:#fca5a5;background:rgba(239,68,68,.14); }
 
 .admin-card {
   margin-top: 18px;
@@ -203,12 +204,61 @@ body {
 .admin-table tbody tr:hover { background: rgba(59,130,246,.05); }
 .admin-table tbody tr:last-child td { border-bottom: 0; }
 .admin-table .btn { padding: 7px 10px; font-size: 12px; }
+.admin-table td strong,
+.admin-table td small { display:block; }
+.admin-table td small { margin-top:3px;color:#94a3b8;font-size:11px; }
+.empty-row { text-align:center!important;color:#94a3b8;padding:28px!important; }
+
+.status-badge {
+  display:inline-flex;
+  align-items:center;
+  padding:5px 9px;
+  border-radius:999px;
+  font-size:11px;
+  font-weight:800;
+  white-space:nowrap;
+}
+.status-badge.completed { color:#6ee7b7;background:rgba(16,185,129,.12); }
+.status-badge.checked-in { color:#93c5fd;background:rgba(59,130,246,.12); }
+.status-badge.absent { color:#fca5a5;background:rgba(239,68,68,.12); }
+
+.admin-section-title-spaced {
+  justify-content:space-between;
+  align-items:flex-end;
+  margin-bottom:16px;
+  gap:18px;
+}
+.admin-month-actions { display:flex;align-items:flex-end;gap:10px; }
+.admin-month-actions .field { margin:0;min-width:180px; }
+.admin-month-stats {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:12px;
+  margin:0 0 16px;
+}
+.admin-month-stats div {
+  padding:14px;
+  border:1px solid rgba(148,163,184,.12);
+  border-radius:12px;
+  background:#111d31;
+}
+.admin-month-stats span { display:block;color:#94a3b8;font-size:11px; }
+.admin-month-stats strong { display:block;margin-top:4px;font-size:22px; }
+.btn-small { height:auto!important; }
 
 @media (max-width: 720px) {
   .admin-shell { padding: 14px; }
   .admin-header { padding: 14px; }
   .admin-brand p { display:none; }
-  .admin-stats { grid-template-columns: 1fr; }
+  .admin-stats { grid-template-columns: 1fr 1fr; }
+  .admin-month-stats { grid-template-columns:1fr 1fr; }
+  .admin-section-title-spaced { align-items:flex-start;flex-direction:column; }
+  .admin-month-actions { width:100%;flex-wrap:wrap; }
   .admin-welcome { align-items:flex-start; flex-direction:column; }
   .admin-login-card { margin:32px auto;padding:24px 18px; }
+}
+
+@media (max-width: 480px) {
+  .admin-stats { grid-template-columns:1fr; }
+  .admin-month-stats { grid-template-columns:1fr; }
 }
