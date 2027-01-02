@@ -79,7 +79,8 @@
     ]);
     if (profilesRes.error) throw profilesRes.error;
     if (attendanceRes.error) throw attendanceRes.error;
-    if (statusRes.error) throw statusRes.error;
+    const manualStatusUnavailable = statusRes.error?.code === "42P01";
+    if (statusRes.error && !manualStatusUnavailable) throw statusRes.error;
 
     const allProfiles = profilesRes.data || [];
     profiles = allProfiles.filter((profile) =>
@@ -87,7 +88,13 @@
     );
     const profileIds = new Set(profiles.map((profile) => profile.user_id));
     attendance = (attendanceRes.data || []).filter((record) => profileIds.has(record.user_id));
-    statusOverrides = (statusRes.data || []).filter((item) => profileIds.has(item.user_id));
+    statusOverrides = manualStatusUnavailable
+      ? []
+      : (statusRes.data || []).filter((item) => profileIds.has(item.user_id));
+    if (manualStatusUnavailable) {
+      $("admin-status").textContent =
+        "Dashboard aktif • Migrasi status manual belum dijalankan di Supabase";
+    }
     renderDashboard();
   }
 
